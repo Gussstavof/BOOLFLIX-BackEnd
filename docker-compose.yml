@@ -1,18 +1,13 @@
-version: '3'
-
 services:
   api:
-    image: aluraflix-api:latest
+    build: .
     container_name: api
     ports:
-      - "8080:8080"
-    env_file:
-      - .env
+      - "8085:8080"
     environment:
-      - MONGODB_URI=${DB_URI}
-      - SECRET_KEY=${JWT_KEY}
-    links:
-      - database
+      DB_URI: ${DB_URI:-mongodb://database:27017/boolflix}
+      JWT_KEY: ${JWT_KEY:?Defina JWT_KEY no ambiente ou no arquivo .env}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
 
   database:
     restart: always
@@ -30,4 +25,4 @@ services:
     environment:
       ME_CONFIG_BASICAUTH_USERNAME: root
       ME_CONFIG_BASICAUTH_PASSWORD: root
-      ME_CONFIG_MONGODB_URL: ${DB_URI}
+      ME_CONFIG_MONGODB_URL: ${DB_URI:-mongodb://database:27017/boolflix}

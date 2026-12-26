@@ -1,0 +1,16 @@
+spring:
+  data:
+    mongodb:
+      uri: "${DB_URI:mongodb://localhost:27017/boolflix}"
+  main:
+    allow-circular-references: true
+
+security:
+  jwt:
+    expiration: "${JWT_EXPIRATION:86400000}"
+    key: "${JWT_KEY}"
+
+logging:
+  level:
+    org.springframework.data.mongodb.core.MongoTemplate: DEBUG
+    org.springframework.data.mongodb.core.ReactiveMongoTemplate: DEBUG

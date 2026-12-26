@@ -18,9 +18,9 @@ import java.time.Instant;
 
 @Service
 public class TokenService {
-    @Value("${alura.jwt.expiration}")
+    @Value("${security.jwt.expiration}")
     private Long expirationTime;
-    @Value("${alura.jwt.key}")
+    @Value("${security.jwt.key}")
     private String key;
     @Autowired
     AuthenticationManager authenticationManager;

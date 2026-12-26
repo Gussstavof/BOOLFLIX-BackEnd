@@ -12,7 +12,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -24,9 +28,9 @@ public class VideoService {
 
     public VideoResponse saveVideo(VideoRequest videoRequest){
         searchCategory(videoRequest);
-        setUpUrl(videoRequest);
-        Video video = videoRepository.save(videoRequest.toVideo());
-        return new VideoResponse(video);
+        Video video = videoRequest.toVideo();
+        video.setUrl(embedUrl(video.getUrl()));
+        return new VideoResponse(videoRepository.save(video));
     }
 
     public Page<VideoResponse> getAllVideos(Pageable pageable){
@@ -45,7 +49,7 @@ public class VideoService {
       return videoRepository.findById(id).map(videoUpdate -> {
           videoUpdate.setTitle(videoRequest.getTitle());
           videoUpdate.setDescription(videoRequest.getDescription());
-          videoUpdate.setUrl(videoRequest.getUrl());
+          videoUpdate.setUrl(embedUrl(videoRequest.getUrl()));
           return new VideoResponse(videoRepository.save(videoUpdate));
       }).orElseThrow(() -> new NotFoundException("Video not found"));
     }
@@ -72,9 +76,26 @@ public class VideoService {
                         .orElseThrow(() -> new BadRequestException("category doesn't exist")));
     }
 
-    private void setUpUrl(VideoRequest videoRequest) {
-        videoRequest.setUrl(videoRequest.getUrl()
-                .replace("watch", "embed")
-        );
+    private String embedUrl(String url) {
+        if (url == null) return null;
+        try {
+            URI uri = new URI(url);
+            if (uri.getHost() == null || !("https".equalsIgnoreCase(uri.getScheme())
+                    || "http".equalsIgnoreCase(uri.getScheme()))) return url;
+
+            String path = uri.getRawPath();
+            String id = switch (uri.getHost().toLowerCase(Locale.ROOT)) {
+                case "youtube.com", "www.youtube.com", "m.youtube.com" ->
+                        "/watch".equals(path)
+                                ? UriComponentsBuilder.fromUri(uri).build().getQueryParams().getFirst("v")
+                                : null;
+                case "youtu.be" -> path.startsWith("/") ? path.substring(1) : null;
+                default -> null;
+            };
+            return id != null && id.matches("[a-zA-Z0-9_-]+")
+                    ? "https://www.youtube.com/embed/" + id : url;
+        } catch (URISyntaxException e) {
+            return url;
+        }
     }
 }

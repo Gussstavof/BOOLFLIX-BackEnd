@@ -11,6 +11,8 @@ import com.challenge.alura.AluraFlix.services.VideoService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -62,7 +64,7 @@ class VideoServiceTest {
                 .title("testando")
                 .description("testandoController")
                 .category(categoryId)
-                .url("https://www.youtube.com/watch/teste")
+                .url("https://www.youtube.com/watch?v=teste")
                 .build();
 
         videoResponse = VideoResponse.builder()
@@ -167,6 +169,22 @@ class VideoServiceTest {
                 .thenThrow(new NotFoundException("Id not found"));
 
         assertThrows(NotFoundException.class, () -> videoService.getByIdVideo("0"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "https://youtube.com/watch?list=1&v=abc-123_X, https://www.youtube.com/embed/abc-123_X",
+            "https://youtu.be/abc?si=123, https://www.youtube.com/embed/abc",
+            "https://www.youtube.com/embed/watch, https://www.youtube.com/embed/watch",
+            "https://example.com/watch?v=abc, https://example.com/watch?v=abc",
+            "https://youtube.com/watch?list=1, https://youtube.com/watch?list=1"
+    })
+    void updateVideoUrl(String input, String expected) {
+        videoUpdateRequest.setUrl(input);
+        when(videoRepository.findById("1")).thenReturn(Optional.of(video));
+        when(videoRepository.save(any(Video.class))).thenAnswer(call -> call.getArgument(0));
+
+        assertEquals(expected, videoService.updateVideo("1", videoUpdateRequest).getUrl());
     }
 
     @Test

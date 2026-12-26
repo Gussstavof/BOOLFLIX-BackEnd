@@ -1,10 +1,9 @@
 package com.challenge.alura.AluraFlix;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.boot.test.context.SpringBootTest;
 
-@ExtendWith(SpringExtension.class)
+@SpringBootTest(properties = {"JWT_KEY=test-only-key", "DB_URI=mongodb://localhost:27017/boolflix_test"})
 class AluraFlixApplicationTests {
     @Test
     void contextLoads() {

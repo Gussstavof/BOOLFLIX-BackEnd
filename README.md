@@ -1,7 +1,7 @@
 # BOOLFLIX-BACKEND
 
 ## Stack
-- Java 17
+- Java 21
 - Spring Framework
 - MongoDB
 - Docker
@@ -10,22 +10,23 @@
 
 ## Configurações do Projeto
 
-O projeto contém duas variáveis de sistema:
-1. `JWT_KEY`: Chave usada para a criptografia do Token JWT.
-2. `DB_URI`: Define a URL do banco de dados.
-3. É necessário utilizar um arquivo `.env` no diretório raiz do projeto.
+Defina `JWT_KEY` no ambiente ou, para o Docker Compose, em um arquivo `.env` na raiz do projeto. Use uma chave aleatória para assinar os tokens e mantenha esse valor em segredo.
+
+As variáveis opcionais são `JWT_EXPIRATION` (validade em milissegundos, padrão de 24 horas) e `DB_URI` (URI do MongoDB). Por padrão, a API usa o banco `boolflix` em `localhost:27017` na execução local e em `database:27017` no Compose.
 
 ## Comandos
 
-Para gerar a imagem Docker, use o comando a seguir:
+Para executar os testes com Java 21, use
 ```bash
-docker build aluraflix-api .
+./mvnw clean verify
 ```
 
-Para iniciar o container da aplicação, execute:
+Para iniciar a API, o MongoDB e o Mongo Express, execute
 ```bash
-docker build -t aluraflix-api:latest .
+docker compose up --build
 ```
+
+A API fica disponível em http://localhost:8085 e o Mongo Express em http://localhost:8081.
 
 ## Documentação das Rotas:
 
